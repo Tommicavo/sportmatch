@@ -22,3 +22,11 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+# SportMatch settings
+app:
+  admin:
+    email: ${ADMIN_EMAIL}
+    password: ${ADMIN_PASSWORD}
+    name: ${ADMIN_NAME}
+    surname: ${ADMIN_SURNAME}
