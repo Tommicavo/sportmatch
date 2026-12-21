@@ -30,3 +30,6 @@ app:
     password: ${ADMIN_PASSWORD}
     name: ${ADMIN_NAME}
     surname: ${ADMIN_SURNAME}
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-minutes: 60
