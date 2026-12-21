@@ -1,3 +1,24 @@
+# General
 spring:
   application:
     name: sportmatch
+
+  # Secrets from .env
+  config:
+    import: "optional:file:.env[.properties]"
+
+  # Database
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  # JPA
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
