@@ -11,15 +11,19 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
 @Entity
 @Table(name = "users")
 @Inheritance(strategy = InheritanceType.JOINED)
-public abstract class User {
+public abstract class User implements UserDetails {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.UUID)
@@ -87,6 +91,7 @@ public abstract class User {
 		this.email = email;
 	}
 
+	@Override
 	public String getPassword() {
 		return password;
 	}
@@ -123,6 +128,7 @@ public abstract class User {
 		return registeredAt;
 	}
 
+	@Override
 	public boolean isEnabled() {
 		return enabled;
 	}
@@ -133,5 +139,17 @@ public abstract class User {
 
 	public List<UserRole> getUserRoles() {
 		return userRoles;
+	}
+
+	@Override
+	public String getUsername() {
+		return email;
+	}
+
+	@Override
+	public Collection<? extends GrantedAuthority> getAuthorities() {
+		return userRoles.stream()
+				.map(userRole -> new SimpleGrantedAuthority(userRole.getRole().getName().name()))
+				.toList();
 	}
 }
