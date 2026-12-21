@@ -1,4 +1,8 @@
-# General
+# Server
+server:
+  port: ${SERVER_PORT}
+
+# Spring
 spring:
   application:
     name: sportmatch
@@ -23,7 +27,7 @@ spring:
       hibernate:
         format_sql: true
 
-# SportMatch settings
+# SportMatch Settings
 app:
   admin:
     email: ${ADMIN_EMAIL}
