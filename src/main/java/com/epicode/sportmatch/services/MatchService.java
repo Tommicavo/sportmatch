@@ -139,6 +139,22 @@ public class MatchService {
 		match.removePlayer(playerId);
 	}
 
+	@Transactional
+	public MatchDto submitResult(UUID matchId, UUID managerId, Team winningTeam) {
+		Match match = lockMatch(matchId);
+		if (!match.getPitch().getManager().getId().equals(managerId)) {
+			throw new ForbiddenException("Only the manager of the pitch can submit the result");
+		}
+		if (match.getStatus() != MatchStatus.FULL) {
+			throw new ConflictException("The result can be submitted only once, and only for a full match");
+		}
+		match.complete(winningTeam);
+		if (match.getWinnerPoints() > 0) {
+			playerRepository.addPointsToTeam(matchId, winningTeam.name(), match.getWinnerPoints());
+		}
+		return findById(matchId);
+	}
+
 	private MatchDto create(Match match) {
 		Pitch pitch = match.getPitch();
 		if (!match.getFormat().getSport().getId().equals(pitch.getSport().getId())) {
