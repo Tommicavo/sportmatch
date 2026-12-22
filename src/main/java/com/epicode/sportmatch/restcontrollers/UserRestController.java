@@ -1,5 +1,6 @@
 package com.epicode.sportmatch.restcontrollers;
 
+import com.epicode.sportmatch.dto.SaveLocationDto;
 import com.epicode.sportmatch.dto.UpdateUserDto;
 import com.epicode.sportmatch.dto.UserDto;
 import com.epicode.sportmatch.entities.User;
@@ -32,5 +33,11 @@ public class UserRestController {
 	public ResponseEntity<UserDto> updateMyProfile(@AuthenticationPrincipal User user,
 			@RequestBody @Validated UpdateUserDto dto) {
 		return ResponseEntity.ok(userService.updateProfile(user.getId(), dto));
+	}
+
+	@PutMapping("/me/location")
+	public ResponseEntity<UserDto> updateMyLocation(@AuthenticationPrincipal User user,
+			@RequestBody @Validated SaveLocationDto dto) {
+		return ResponseEntity.ok(userService.updateLocation(user.getId(), dto));
 	}
 }
