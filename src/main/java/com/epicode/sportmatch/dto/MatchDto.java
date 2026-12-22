@@ -4,6 +4,7 @@ import com.epicode.sportmatch.entities.CompetitiveMatch;
 import com.epicode.sportmatch.entities.Match;
 import com.epicode.sportmatch.enums.MatchStatus;
 import com.epicode.sportmatch.enums.MatchType;
+import com.epicode.sportmatch.enums.Team;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -12,6 +13,7 @@ public record MatchDto(
 		UUID id,
 		MatchType type,
 		MatchStatus status,
+		Team winningTeam,
 		String sport,
 		String format,
 		LocalDateTime dateTime,
@@ -37,6 +39,7 @@ public record MatchDto(
 				match.getId(),
 				match.getType(),
 				match.getStatus(),
+				match.getWinningTeam(),
 				match.getPitch().getSport().getLabel(),
 				match.getFormat().getLabel(),
 				match.getDateTime(),

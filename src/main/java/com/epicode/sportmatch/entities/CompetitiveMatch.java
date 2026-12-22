@@ -36,6 +36,11 @@ public class CompetitiveMatch extends Match {
 		return player.getRankingPoints() >= minimumRanking;
 	}
 
+	@Override
+	public int getWinnerPoints() {
+		return pointsReward;
+	}
+
 	public Integer getMinimumRanking() {
 		return minimumRanking;
 	}
