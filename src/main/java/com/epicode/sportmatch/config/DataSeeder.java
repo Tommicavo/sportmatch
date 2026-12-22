@@ -2,8 +2,10 @@ package com.epicode.sportmatch.config;
 
 import com.epicode.sportmatch.entities.Player;
 import com.epicode.sportmatch.entities.Role;
+import com.epicode.sportmatch.entities.Sport;
 import com.epicode.sportmatch.enums.RoleName;
 import com.epicode.sportmatch.repositories.RoleRepository;
+import com.epicode.sportmatch.repositories.SportRepository;
 import com.epicode.sportmatch.repositories.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,19 +22,22 @@ public class DataSeeder implements CommandLineRunner {
 
 	private final RoleRepository roleRepository;
 	private final UserRepository userRepository;
+	private final SportRepository sportRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final String adminEmail;
 	private final String adminPassword;
 	private final String adminName;
 	private final String adminSurname;
 
-	public DataSeeder(RoleRepository roleRepository, UserRepository userRepository, PasswordEncoder passwordEncoder,
+	public DataSeeder(RoleRepository roleRepository, UserRepository userRepository,
+			SportRepository sportRepository, PasswordEncoder passwordEncoder,
 			@Value("${app.admin.email}") String adminEmail,
 			@Value("${app.admin.password}") String adminPassword,
 			@Value("${app.admin.name}") String adminName,
 			@Value("${app.admin.surname}") String adminSurname) {
 		this.roleRepository = roleRepository;
 		this.userRepository = userRepository;
+		this.sportRepository = sportRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.adminEmail = adminEmail.trim().toLowerCase();
 		this.adminPassword = adminPassword;
@@ -48,6 +53,7 @@ public class DataSeeder implements CommandLineRunner {
 		Role adminRole = findOrCreateRole(RoleName.ADMIN);
 
 		seedAdmin(playerRole, adminRole);
+		seedSports();
 	}
 
 	private Role findOrCreateRole(RoleName name) {
@@ -64,5 +70,24 @@ public class DataSeeder implements CommandLineRunner {
 		admin.addRole(adminRole);
 		userRepository.save(admin);
 		log.info("Admin account created: {}", adminEmail);
+	}
+
+	private void seedSports() {
+		if (sportRepository.count() > 0) {
+			return;
+		}
+		seedSport("Football", 7, 8, 11);
+		seedSport("Futsal", 3, 5);
+		seedSport("Tennis", 1, 2);
+		seedSport("Padel", 2);
+		log.info("Sports and formats created");
+	}
+
+	private void seedSport(String label, int... teamSizes) {
+		Sport sport = new Sport(label);
+		for (int size : teamSizes) {
+			sport.addFormat(size + "VS" + size, size);
+		}
+		sportRepository.save(sport);
 	}
 }
