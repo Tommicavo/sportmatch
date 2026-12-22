@@ -44,6 +44,10 @@ public abstract class Match {
 	@Column(nullable = false, length = 20)
 	private MatchStatus status;
 
+	@Enumerated(EnumType.STRING)
+	@Column(name = "winning_team", length = 1)
+	private Team winningTeam;
+
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "creator_id", nullable = false)
 	private Player creator;
@@ -74,6 +78,8 @@ public abstract class Match {
 
 	public abstract boolean canBeJoinedBy(Player player);
 
+	public abstract int getWinnerPoints();
+
 	public void schedule(LocalDateTime dateTime, int durationMinutes) {
 		this.dateTime = dateTime;
 		this.endDateTime = dateTime.plusMinutes(durationMinutes);
@@ -93,6 +99,11 @@ public abstract class Match {
 
 	public void cancel() {
 		status = MatchStatus.CANCELLED;
+	}
+
+	public void complete(Team winningTeam) {
+		this.winningTeam = winningTeam;
+		this.status = MatchStatus.COMPLETED;
 	}
 
 	public boolean hasPlayer(UUID playerId) {
@@ -132,6 +143,10 @@ public abstract class Match {
 
 	public MatchStatus getStatus() {
 		return status;
+	}
+
+	public Team getWinningTeam() {
+		return winningTeam;
 	}
 
 	public Player getCreator() {

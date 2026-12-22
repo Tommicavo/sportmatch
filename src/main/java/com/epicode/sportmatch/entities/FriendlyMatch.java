@@ -26,4 +26,9 @@ public class FriendlyMatch extends Match {
 	public boolean canBeJoinedBy(Player player) {
 		return true;
 	}
+
+	@Override
+	public int getWinnerPoints() {
+		return 0;
+	}
 }
