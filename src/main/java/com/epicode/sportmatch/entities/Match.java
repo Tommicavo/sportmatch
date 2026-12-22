@@ -57,7 +57,7 @@ public abstract class Match {
 	private SportFormat format;
 
 	@OneToMany(mappedBy = "match", cascade = CascadeType.ALL, orphanRemoval = true)
-	private List<MatchParticipation> participations = new ArrayList<>();
+	private List<MatchPlayer> matchPlayers = new ArrayList<>();
 
 	protected Match() {
 	}
@@ -80,14 +80,14 @@ public abstract class Match {
 	}
 
 	public void addPlayer(Player player, Team team) {
-		participations.add(new MatchParticipation(this, player, team));
-		if (participations.size() == getMaxPlayers()) {
+		matchPlayers.add(new MatchPlayer(this, player, team));
+		if (matchPlayers.size() == getMaxPlayers()) {
 			status = MatchStatus.FULL;
 		}
 	}
 
 	public void removePlayer(UUID playerId) {
-		participations.removeIf(participation -> participation.getPlayer().getId().equals(playerId));
+		matchPlayers.removeIf(matchPlayer -> matchPlayer.getPlayer().getId().equals(playerId));
 		status = MatchStatus.OPEN;
 	}
 
@@ -96,8 +96,8 @@ public abstract class Match {
 	}
 
 	public boolean hasPlayer(UUID playerId) {
-		return participations.stream()
-				.anyMatch(participation -> participation.getPlayer().getId().equals(playerId));
+		return matchPlayers.stream()
+				.anyMatch(matchPlayer -> matchPlayer.getPlayer().getId().equals(playerId));
 	}
 
 	public boolean isCreatedBy(UUID playerId) {
@@ -109,8 +109,8 @@ public abstract class Match {
 	}
 
 	public int countPlayers(Team team) {
-		return (int) participations.stream()
-				.filter(participation -> participation.getTeam() == team)
+		return (int) matchPlayers.stream()
+				.filter(matchPlayer -> matchPlayer.getTeam() == team)
 				.count();
 	}
 
@@ -146,7 +146,7 @@ public abstract class Match {
 		return format;
 	}
 
-	public List<MatchParticipation> getParticipations() {
-		return participations;
+	public List<MatchPlayer> getMatchPlayers() {
+		return matchPlayers;
 	}
 }
