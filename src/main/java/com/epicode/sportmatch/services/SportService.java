@@ -8,6 +8,7 @@ import com.epicode.sportmatch.entities.Sport;
 import com.epicode.sportmatch.entities.SportFormat;
 import com.epicode.sportmatch.exceptions.ConflictException;
 import com.epicode.sportmatch.exceptions.NotFoundException;
+import com.epicode.sportmatch.repositories.MatchRepository;
 import com.epicode.sportmatch.repositories.SportFormatRepository;
 import com.epicode.sportmatch.repositories.SportRepository;
 import org.springframework.stereotype.Service;
@@ -20,10 +21,13 @@ public class SportService {
 
 	private final SportRepository sportRepository;
 	private final SportFormatRepository sportFormatRepository;
+	private final MatchRepository matchRepository;
 
-	public SportService(SportRepository sportRepository, SportFormatRepository sportFormatRepository) {
+	public SportService(SportRepository sportRepository, SportFormatRepository sportFormatRepository,
+			MatchRepository matchRepository) {
 		this.sportRepository = sportRepository;
 		this.sportFormatRepository = sportFormatRepository;
+		this.matchRepository = matchRepository;
 	}
 
 	@Transactional(readOnly = true)
@@ -80,6 +84,9 @@ public class SportService {
 		String label = dto.label().trim();
 		if (sportFormatRepository.existsBySportIdAndLabelIgnoreCaseAndIdNot(sportId, label, formatId)) {
 			throw new ConflictException("This sport already has a format with this label");
+		}
+		if (format.getPlayersPerTeam() != dto.playersPerTeam() && matchRepository.existsByFormatId(formatId)) {
+			throw new ConflictException("The team size can't change because this format already has matches");
 		}
 		format.setLabel(label);
 		format.setPlayersPerTeam(dto.playersPerTeam());

@@ -9,7 +9,9 @@ import com.epicode.sportmatch.entities.PitchManager;
 import com.epicode.sportmatch.entities.Sport;
 import com.epicode.sportmatch.entities.User;
 import com.epicode.sportmatch.enums.RoleName;
+import com.epicode.sportmatch.exceptions.ConflictException;
 import com.epicode.sportmatch.exceptions.NotFoundException;
+import com.epicode.sportmatch.repositories.MatchRepository;
 import com.epicode.sportmatch.repositories.PitchRepository;
 import com.epicode.sportmatch.repositories.SportRepository;
 import org.springframework.data.domain.PageRequest;
@@ -23,12 +25,14 @@ public class PitchService {
 
 	private final PitchRepository pitchRepository;
 	private final SportRepository sportRepository;
+	private final MatchRepository matchRepository;
 	private final LocationService locationService;
 
 	public PitchService(PitchRepository pitchRepository, SportRepository sportRepository,
-			LocationService locationService) {
+			MatchRepository matchRepository, LocationService locationService) {
 		this.pitchRepository = pitchRepository;
 		this.sportRepository = sportRepository;
+		this.matchRepository = matchRepository;
 		this.locationService = locationService;
 	}
 
@@ -55,6 +59,9 @@ public class PitchService {
 		Pitch pitch = findPitch(pitchId);
 		checkCanEdit(pitch, user);
 		Sport sport = findSport(dto.sportId());
+		if (!pitch.getSport().getId().equals(sport.getId()) && matchRepository.existsByPitchId(pitchId)) {
+			throw new ConflictException("The sport can't change because this pitch already has matches");
+		}
 		Location location = locationService.findOrCreate(dto.city(), dto.address());
 		pitch.setName(dto.name().trim());
 		pitch.setSport(sport);
