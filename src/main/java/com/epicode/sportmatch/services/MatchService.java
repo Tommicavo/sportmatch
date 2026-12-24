@@ -3,10 +3,13 @@ package com.epicode.sportmatch.services;
 import com.epicode.sportmatch.dto.CreateCompetitiveMatchDto;
 import com.epicode.sportmatch.dto.CreateFriendlyMatchDto;
 import com.epicode.sportmatch.dto.MatchDto;
+import com.epicode.sportmatch.dto.NearbyMatchDto;
 import com.epicode.sportmatch.dto.PageDto;
+import com.epicode.sportmatch.dto.SubmitResultDto;
 import com.epicode.sportmatch.dto.UpdateMatchDto;
 import com.epicode.sportmatch.entities.CompetitiveMatch;
 import com.epicode.sportmatch.entities.FriendlyMatch;
+import com.epicode.sportmatch.entities.Location;
 import com.epicode.sportmatch.entities.Match;
 import com.epicode.sportmatch.entities.Pitch;
 import com.epicode.sportmatch.entities.Player;
@@ -27,6 +30,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -36,13 +41,16 @@ public class MatchService {
 	private final PitchRepository pitchRepository;
 	private final SportFormatRepository sportFormatRepository;
 	private final PlayerRepository playerRepository;
+	private final LocationService locationService;
 
 	public MatchService(MatchRepository matchRepository, PitchRepository pitchRepository,
-			SportFormatRepository sportFormatRepository, PlayerRepository playerRepository) {
+			SportFormatRepository sportFormatRepository, PlayerRepository playerRepository,
+			LocationService locationService) {
 		this.matchRepository = matchRepository;
 		this.pitchRepository = pitchRepository;
 		this.sportFormatRepository = sportFormatRepository;
 		this.playerRepository = playerRepository;
+		this.locationService = locationService;
 	}
 
 	@Transactional(readOnly = true)
@@ -59,6 +67,22 @@ public class MatchService {
 				.orElseThrow(() -> new NotFoundException("Match not found"));
 	}
 
+	@Transactional(readOnly = true)
+	public List<NearbyMatchDto> findNearby(Player player, String sport, int radiusKm, int size) {
+		if (player.getLocation() == null) {
+			throw new BadRequestException("Set your location first to find matches near you");
+		}
+		List<Match> matches = matchRepository.findNotJoined(player.getId(), MatchStatus.OPEN, LocalDateTime.now(),
+				sport.trim().toLowerCase());
+		return matches.stream()
+				.filter(match -> match.canBeJoinedBy(player))
+				.map(match -> new NearbyMatchDto(distanceInKm(player, match), MatchDto.from(match)))
+				.filter(nearby -> nearby.distanceKm() <= radiusKm)
+				.sorted(Comparator.comparingDouble(NearbyMatchDto::distanceKm))
+				.limit(size)
+				.toList();
+	}
+
 	@Transactional
 	public MatchDto createFriendly(UUID playerId, CreateFriendlyMatchDto dto) {
 		return create(new FriendlyMatch(findPlayer(playerId), lockPitch(dto.pitchId()), findFormat(dto.formatId()),
@@ -68,7 +92,7 @@ public class MatchService {
 	@Transactional
 	public MatchDto createCompetitive(UUID playerId, CreateCompetitiveMatchDto dto) {
 		return create(new CompetitiveMatch(findPlayer(playerId), lockPitch(dto.pitchId()), findFormat(dto.formatId()),
-				dto.dateTime(), dto.durationMinutes(), dto.minimumRanking(), dto.pointsReward()));
+				dto.dateTime(), dto.durationMinutes(), dto.minimumRanking()));
 	}
 
 	@Transactional
@@ -140,7 +164,7 @@ public class MatchService {
 	}
 
 	@Transactional
-	public MatchDto submitResult(UUID matchId, UUID managerId, Team winningTeam) {
+	public MatchDto submitResult(UUID matchId, UUID managerId, SubmitResultDto dto) {
 		Match match = lockMatch(matchId);
 		if (!match.getPitch().getManager().getId().equals(managerId)) {
 			throw new ForbiddenException("Only the manager of the pitch can submit the result");
@@ -148,10 +172,11 @@ public class MatchService {
 		if (match.getStatus() != MatchStatus.FULL) {
 			throw new ConflictException("The result can be submitted only once, and only for a full match");
 		}
-		match.complete(winningTeam);
-		if (match.getWinnerPoints() > 0) {
-			playerRepository.addPointsToTeam(matchId, winningTeam.name(), match.getWinnerPoints());
+		if (dto.scoreA().equals(dto.scoreB()) && !match.getFormat().isDrawAllowed()) {
+			throw new BadRequestException("This format doesn't allow draws");
 		}
+		match.complete(dto.scoreA(), dto.scoreB());
+		playerRepository.addMatchPoints(matchId);
 		return findById(matchId);
 	}
 
@@ -167,6 +192,14 @@ public class MatchService {
 		}
 		match.addPlayer(match.getCreator(), Team.A);
 		return MatchDto.from(matchRepository.save(match));
+	}
+
+	private double distanceInKm(Player player, Match match) {
+		Location from = player.getLocation();
+		Location to = match.getPitch().getLocation();
+		double distance = locationService.distanceInKm(from.getLatitude(), from.getLongitude(),
+				to.getLatitude(), to.getLongitude());
+		return Math.round(distance * 100) / 100.0;
 	}
 
 	private void checkCanJoin(Match match, Player player) {

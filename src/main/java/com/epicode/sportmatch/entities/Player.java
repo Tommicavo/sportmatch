@@ -33,10 +33,6 @@ public class Player extends User {
 		this.rankingPoints = 0;
 	}
 
-	public void addRankingPoints(int points) {
-		this.rankingPoints += points;
-	}
-
 	public String getMotto() {
 		return motto;
 	}

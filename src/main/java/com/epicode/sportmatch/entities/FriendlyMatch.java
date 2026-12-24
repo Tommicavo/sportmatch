@@ -1,6 +1,7 @@
 package com.epicode.sportmatch.entities;
 
 import com.epicode.sportmatch.enums.MatchType;
+import com.epicode.sportmatch.enums.Team;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import java.time.LocalDateTime;
@@ -28,7 +29,7 @@ public class FriendlyMatch extends Match {
 	}
 
 	@Override
-	public int getWinnerPoints() {
+	protected int calculatePoints(Team team) {
 		return 0;
 	}
 }

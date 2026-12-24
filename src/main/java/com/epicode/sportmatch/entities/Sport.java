@@ -33,8 +33,8 @@ public class Sport {
 		this.label = label;
 	}
 
-	public void addFormat(String formatLabel, int playersPerTeam) {
-		formats.add(new SportFormat(formatLabel, playersPerTeam, this));
+	public void addFormat(String formatLabel, int playersPerTeam, boolean drawAllowed) {
+		formats.add(new SportFormat(formatLabel, playersPerTeam, drawAllowed, this));
 	}
 
 	public UUID getId() {

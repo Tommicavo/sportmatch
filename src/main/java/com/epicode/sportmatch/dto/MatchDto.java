@@ -13,6 +13,8 @@ public record MatchDto(
 		UUID id,
 		MatchType type,
 		MatchStatus status,
+		Integer scoreA,
+		Integer scoreB,
 		Team winningTeam,
 		String sport,
 		String format,
@@ -24,7 +26,6 @@ public record MatchDto(
 		UUID creatorId,
 		String creator,
 		Integer minimumRanking,
-		Integer pointsReward,
 		int playersJoined,
 		int maxPlayers,
 		List<MatchPlayerDto> players) {
@@ -39,6 +40,8 @@ public record MatchDto(
 				match.getId(),
 				match.getType(),
 				match.getStatus(),
+				match.getScoreA(),
+				match.getScoreB(),
 				match.getWinningTeam(),
 				match.getPitch().getSport().getLabel(),
 				match.getFormat().getLabel(),
@@ -50,7 +53,6 @@ public record MatchDto(
 				match.getCreator().getId(),
 				match.getCreator().getName() + " " + match.getCreator().getSurname(),
 				competitive != null ? competitive.getMinimumRanking() : null,
-				competitive != null ? competitive.getPointsReward() : null,
 				players.size(),
 				match.getMaxPlayers(),
 				players);

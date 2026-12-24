@@ -37,6 +37,9 @@ public class MatchPlayer {
 	@Column(nullable = false, length = 1)
 	private Team team;
 
+	@Column(nullable = false)
+	private int points;
+
 	@Column(name = "joined_at", nullable = false, updatable = false)
 	private LocalDateTime joinedAt;
 
@@ -64,6 +67,14 @@ public class MatchPlayer {
 
 	public Team getTeam() {
 		return team;
+	}
+
+	public int getPoints() {
+		return points;
+	}
+
+	public void setPoints(int points) {
+		this.points = points;
 	}
 
 	public LocalDateTime getJoinedAt() {

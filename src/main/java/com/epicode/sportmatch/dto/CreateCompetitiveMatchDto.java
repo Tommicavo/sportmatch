@@ -25,10 +25,5 @@ public record CreateCompetitiveMatchDto(
 
 		@NotNull(message = "Minimum ranking is required")
 		@Min(value = 0, message = "Minimum ranking can't be negative")
-		Integer minimumRanking,
-
-		@NotNull(message = "Points reward is required")
-		@Min(value = 10, message = "Points reward must be at least 10")
-		@Max(value = 50, message = "Points reward can be at most 50")
-		Integer pointsReward) {
+		Integer minimumRanking) {
 }

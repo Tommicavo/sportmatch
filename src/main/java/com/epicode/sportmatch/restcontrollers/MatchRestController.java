@@ -3,9 +3,11 @@ package com.epicode.sportmatch.restcontrollers;
 import com.epicode.sportmatch.dto.CreateCompetitiveMatchDto;
 import com.epicode.sportmatch.dto.CreateFriendlyMatchDto;
 import com.epicode.sportmatch.dto.MatchDto;
+import com.epicode.sportmatch.dto.NearbyMatchDto;
 import com.epicode.sportmatch.dto.PageDto;
 import com.epicode.sportmatch.dto.SubmitResultDto;
 import com.epicode.sportmatch.dto.UpdateMatchDto;
+import com.epicode.sportmatch.entities.Player;
 import com.epicode.sportmatch.entities.User;
 import com.epicode.sportmatch.enums.Team;
 import com.epicode.sportmatch.services.MatchService;
@@ -26,6 +28,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -43,6 +46,15 @@ public class MatchRestController {
 			@RequestParam(defaultValue = "0") @Min(0) int page,
 			@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size) {
 		return ResponseEntity.ok(matchService.findOpen(page, size));
+	}
+
+	@GetMapping("/nearby")
+	@PreAuthorize("hasAuthority('PLAYER')")
+	public ResponseEntity<List<NearbyMatchDto>> findNearby(@AuthenticationPrincipal Player player,
+			@RequestParam(defaultValue = "") String sport,
+			@RequestParam(defaultValue = "20") @Min(1) @Max(200) int radiusKm,
+			@RequestParam(defaultValue = "10") @Min(1) @Max(50) int size) {
+		return ResponseEntity.ok(matchService.findNearby(player, sport, radiusKm, size));
 	}
 
 	@GetMapping("/{matchId}")
@@ -81,7 +93,7 @@ public class MatchRestController {
 	@PreAuthorize("hasAuthority('MANAGER')")
 	public ResponseEntity<MatchDto> submitResult(@PathVariable UUID matchId, @AuthenticationPrincipal User user,
 			@RequestBody @Validated SubmitResultDto dto) {
-		return ResponseEntity.ok(matchService.submitResult(matchId, user.getId(), dto.winningTeam()));
+		return ResponseEntity.ok(matchService.submitResult(matchId, user.getId(), dto));
 	}
 
 	@PostMapping("/{matchId}/participants/me")

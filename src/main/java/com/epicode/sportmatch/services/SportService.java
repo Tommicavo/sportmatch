@@ -74,7 +74,7 @@ public class SportService {
 		if (sportFormatRepository.existsBySportIdAndLabelIgnoreCase(sportId, label)) {
 			throw new ConflictException("This sport already has a format with this label");
 		}
-		SportFormat format = new SportFormat(label, dto.playersPerTeam(), sport);
+		SportFormat format = new SportFormat(label, dto.playersPerTeam(), dto.drawAllowed(), sport);
 		return SportFormatDto.from(sportFormatRepository.save(format));
 	}
 
@@ -90,6 +90,7 @@ public class SportService {
 		}
 		format.setLabel(label);
 		format.setPlayersPerTeam(dto.playersPerTeam());
+		format.setDrawAllowed(dto.drawAllowed());
 		return SportFormatDto.from(format);
 	}
 

@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -46,6 +47,23 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
 			ORDER BY mp.joinedAt
 			""")
 	Optional<Match> findByIdWithDetails(UUID id);
+
+	@Query("""
+			SELECT m FROM Match m
+			JOIN FETCH m.pitch p
+			JOIN FETCH p.location
+			JOIN FETCH p.sport s
+			JOIN FETCH m.format
+			JOIN FETCH m.creator
+			WHERE m.status = :status
+			AND m.dateTime > :after
+			AND (:sport = '' OR LOWER(s.label) = :sport)
+			AND NOT EXISTS (
+				SELECT mp.id FROM MatchPlayer mp
+				WHERE mp.match = m AND mp.player.id = :playerId
+			)
+			""")
+	List<Match> findNotJoined(UUID playerId, MatchStatus status, LocalDateTime after, String sport);
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("SELECT m FROM Match m WHERE m.id = :id")

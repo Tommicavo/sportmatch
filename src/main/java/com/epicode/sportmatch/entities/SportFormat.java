@@ -26,6 +26,9 @@ public class SportFormat {
 	@Column(name = "players_per_team", nullable = false)
 	private int playersPerTeam;
 
+	@Column(name = "is_draw_allowed", nullable = false)
+	private boolean drawAllowed;
+
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "sport_id", nullable = false)
 	private Sport sport;
@@ -33,9 +36,10 @@ public class SportFormat {
 	protected SportFormat() {
 	}
 
-	public SportFormat(String label, int playersPerTeam, Sport sport) {
+	public SportFormat(String label, int playersPerTeam, boolean drawAllowed, Sport sport) {
 		this.label = label;
 		this.playersPerTeam = playersPerTeam;
+		this.drawAllowed = drawAllowed;
 		this.sport = sport;
 	}
 
@@ -57,6 +61,14 @@ public class SportFormat {
 
 	public void setPlayersPerTeam(int playersPerTeam) {
 		this.playersPerTeam = playersPerTeam;
+	}
+
+	public boolean isDrawAllowed() {
+		return drawAllowed;
+	}
+
+	public void setDrawAllowed(boolean drawAllowed) {
+		this.drawAllowed = drawAllowed;
 	}
 
 	public Sport getSport() {

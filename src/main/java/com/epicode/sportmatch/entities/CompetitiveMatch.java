@@ -1,6 +1,7 @@
 package com.epicode.sportmatch.entities;
 
 import com.epicode.sportmatch.enums.MatchType;
+import com.epicode.sportmatch.enums.Team;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
@@ -10,20 +11,19 @@ import java.time.LocalDateTime;
 @DiscriminatorValue("COMPETITIVE")
 public class CompetitiveMatch extends Match {
 
+	private static final int WIN_POINTS = 2;
+	private static final int DRAW_POINTS = 1;
+
 	@Column(name = "minimum_ranking")
 	private Integer minimumRanking;
-
-	@Column(name = "points_reward")
-	private Integer pointsReward;
 
 	protected CompetitiveMatch() {
 	}
 
 	public CompetitiveMatch(Player creator, Pitch pitch, SportFormat format, LocalDateTime dateTime,
-			int durationMinutes, int minimumRanking, int pointsReward) {
+			int durationMinutes, int minimumRanking) {
 		super(creator, pitch, format, dateTime, durationMinutes);
 		this.minimumRanking = minimumRanking;
-		this.pointsReward = pointsReward;
 	}
 
 	@Override
@@ -37,15 +37,15 @@ public class CompetitiveMatch extends Match {
 	}
 
 	@Override
-	public int getWinnerPoints() {
-		return pointsReward;
+	protected int calculatePoints(Team team) {
+		Team winner = getWinningTeam();
+		if (winner == null) {
+			return DRAW_POINTS;
+		}
+		return team == winner ? WIN_POINTS : 0;
 	}
 
 	public Integer getMinimumRanking() {
 		return minimumRanking;
-	}
-
-	public Integer getPointsReward() {
-		return pointsReward;
 	}
 }

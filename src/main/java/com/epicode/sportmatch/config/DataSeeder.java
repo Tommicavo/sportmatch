@@ -76,17 +76,17 @@ public class DataSeeder implements CommandLineRunner {
 		if (sportRepository.count() > 0) {
 			return;
 		}
-		seedSport("Football", 7, 8, 11);
-		seedSport("Futsal", 3, 5);
-		seedSport("Tennis", 1, 2);
-		seedSport("Padel", 2);
+		seedSport("Football", true, 7, 8, 11);
+		seedSport("Futsal", true, 3, 5);
+		seedSport("Tennis", false, 1, 2);
+		seedSport("Padel", false, 2);
 		log.info("Sports and formats created");
 	}
 
-	private void seedSport(String label, int... teamSizes) {
+	private void seedSport(String label, boolean drawAllowed, int... teamSizes) {
 		Sport sport = new Sport(label);
 		for (int size : teamSizes) {
-			sport.addFormat(size + "VS" + size, size);
+			sport.addFormat(size + "VS" + size, size, drawAllowed);
 		}
 		sportRepository.save(sport);
 	}

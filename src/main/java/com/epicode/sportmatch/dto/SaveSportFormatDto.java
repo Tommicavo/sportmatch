@@ -14,5 +14,8 @@ public record SaveSportFormatDto(
 		@NotNull(message = "Players per team is required")
 		@Min(value = 1, message = "A team must have at least 1 player")
 		@Max(value = 20, message = "A team can have at most 20 players")
-		Integer playersPerTeam) {
+		Integer playersPerTeam,
+
+		@NotNull(message = "Draw allowed is required: true or false")
+		Boolean drawAllowed) {
 }
