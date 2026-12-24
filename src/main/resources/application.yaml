@@ -17,6 +17,12 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
 
+  # File Upload
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
   # JPA
   jpa:
     hibernate:
@@ -43,3 +49,11 @@ app:
   nominatim:
     base-url: https://nominatim.openstreetmap.org
     contact-email: ${NOMINATIM_CONTACT_EMAIL}
+  cloudinary:
+    cloud-name: ${CLOUDINARY_CLOUD_NAME}
+    api-key: ${CLOUDINARY_API_KEY}
+    api-secret: ${CLOUDINARY_API_SECRET}
+  mailgun:
+    base-url: ${MAILGUN_BASE_URL}
+    domain: ${MAILGUN_DOMAIN}
+    api-key: ${MAILGUN_API_KEY}

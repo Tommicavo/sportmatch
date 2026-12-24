@@ -1,0 +1,95 @@
+type Query {
+  me: User!
+  match(id: ID!): Match!
+  openMatches(page: Int! = 0, size: Int! = 10): [Match!]!
+  ranking(
+    sport: String! = ""
+    radiusKm: Int
+    size: Int! = 10
+  ): [PlayerRanking!]!
+}
+
+type Mutation {
+  joinMatch(matchId: ID!, team: Team): Match!
+}
+
+type User {
+  id: ID!
+  email: String!
+  name: String!
+  surname: String!
+  profileImageUrl: String
+  roles: [Role!]!
+  location: Location
+  motto: String
+  rankingPoints: Int
+  businessName: String
+}
+
+type Match {
+  id: ID!
+  type: MatchType!
+  status: MatchStatus!
+  sport: String!
+  format: String!
+  dateTime: String!
+  endDateTime: String!
+  pitch: String!
+  location: Location!
+  creator: String!
+  minimumRanking: Int
+  scoreA: Int
+  scoreB: Int
+  winningTeam: Team
+  playersJoined: Int!
+  maxPlayers: Int!
+  players: [MatchPlayer!]!
+}
+
+type MatchPlayer {
+  id: ID!
+  name: String!
+  surname: String!
+  rankingPoints: Int!
+  team: Team!
+  pointsEarned: Int!
+}
+
+type Location {
+  city: String!
+  address: String!
+  latitude: Float!
+  longitude: Float!
+}
+
+type PlayerRanking {
+  position: Int!
+  playerId: ID!
+  name: String!
+  surname: String!
+  points: Int!
+  matchesPlayed: Int!
+}
+
+enum Role {
+  PLAYER
+  MANAGER
+  ADMIN
+}
+
+enum MatchType {
+  FRIENDLY
+  COMPETITIVE
+}
+
+enum MatchStatus {
+  OPEN
+  FULL
+  COMPLETED
+  CANCELLED
+}
+
+enum Team {
+  A
+  B
+}
