@@ -42,15 +42,17 @@ public class MatchService {
 	private final SportFormatRepository sportFormatRepository;
 	private final PlayerRepository playerRepository;
 	private final LocationService locationService;
+	private final NotificationService notificationService;
 
 	public MatchService(MatchRepository matchRepository, PitchRepository pitchRepository,
 			SportFormatRepository sportFormatRepository, PlayerRepository playerRepository,
-			LocationService locationService) {
+			LocationService locationService, NotificationService notificationService) {
 		this.matchRepository = matchRepository;
 		this.pitchRepository = pitchRepository;
 		this.sportFormatRepository = sportFormatRepository;
 		this.playerRepository = playerRepository;
 		this.locationService = locationService;
+		this.notificationService = notificationService;
 	}
 
 	@Transactional(readOnly = true)
@@ -126,6 +128,7 @@ public class MatchService {
 			throw new ConflictException("The match is already completed or cancelled");
 		}
 		match.cancel();
+		notificationService.notifyMatchCancelled(match);
 	}
 
 	@Transactional
@@ -147,6 +150,9 @@ public class MatchService {
 			throw new ConflictException("Team " + team + " is full");
 		}
 		match.addPlayer(player, team);
+		if (match.getStatus() == MatchStatus.FULL) {
+			notificationService.notifyMatchFull(match);
+		}
 		return MatchDto.from(match);
 	}
 

@@ -16,6 +16,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -47,6 +49,16 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
 	public ResponseEntity<ErrorDto> handleTypeMismatch(MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
 		return build(HttpStatus.BAD_REQUEST, "Invalid value for parameter '" + ex.getName() + "'", request);
+	}
+
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	public ResponseEntity<ErrorDto> handleFileTooLarge(MaxUploadSizeExceededException ex, HttpServletRequest request) {
+		return build(HttpStatus.valueOf(413), "The file is too large, the maximum is 5 MB", request);
+	}
+
+	@ExceptionHandler(MultipartException.class)
+	public ResponseEntity<ErrorDto> handleMultipart(MultipartException ex, HttpServletRequest request) {
+		return build(HttpStatus.BAD_REQUEST, "The request must be multipart/form-data with a file", request);
 	}
 
 	@ExceptionHandler(AuthenticationException.class)
