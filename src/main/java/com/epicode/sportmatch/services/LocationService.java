@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class LocationService {
 
+	private static final double EARTH_RADIUS_KM = 6371;
+
 	private final LocationRepository locationRepository;
 	private final GeocodingClient geocodingClient;
 
@@ -22,6 +24,15 @@ public class LocationService {
 		String cleanAddress = address.trim();
 		return locationRepository.findFirstByCityIgnoreCaseAndAddressIgnoreCase(cleanCity, cleanAddress)
 				.orElseGet(() -> create(cleanCity, cleanAddress));
+	}
+
+	public double distanceInKm(double latitude1, double longitude1, double latitude2, double longitude2) {
+		double latitudeDistance = Math.toRadians(latitude2 - latitude1);
+		double longitudeDistance = Math.toRadians(longitude2 - longitude1);
+		double a = Math.pow(Math.sin(latitudeDistance / 2), 2)
+				+ Math.cos(Math.toRadians(latitude1)) * Math.cos(Math.toRadians(latitude2))
+				* Math.pow(Math.sin(longitudeDistance / 2), 2);
+		return EARTH_RADIUS_KM * 2 * Math.asin(Math.sqrt(Math.min(1, a)));
 	}
 
 	private Location create(String city, String address) {
